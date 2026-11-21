@@ -1,0 +1,1846 @@
+<title>Plataforma CEI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: sticky sidebar TOC on desktop, collapsible on mobile; main content column max 820px */
+  :root {
+    --bg: #FAFBFC;
+    --bg-surface: #FFFFFF;
+    --bg-code: #F1F3F5;
+    --bg-nav: #F5F6F8;
+    --bg-accent: #E8F4F8;
+    --bg-row-alt: #F8F9FA;
+    --fg: #1A2332;
+    --fg-secondary: #4A5568;
+    --fg-muted: #718096;
+    --fg-nav: #2D3748;
+    --accent: #0E7490;
+    --accent-light: #67E8F9;
+    --accent-hover: #0C6377;
+    --border: #E2E6EA;
+    --border-light: #EDF0F3;
+    --shadow: rgba(15, 23, 42, 0.06);
+    --state-draft: #94A3B8;
+    --state-submitted: #3B82F6;
+    --state-returned: #F59E0B;
+    --state-review: #8B5CF6;
+    --state-approved: #10B981;
+    --state-rejected: #EF4444;
+    --state-obs: #F97316;
+    --state-exempt: #6366F1;
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1419;
+      --bg-surface: #1A2332;
+      --bg-code: #1E2D3D;
+      --bg-nav: #151D27;
+      --bg-accent: #0C2D3A;
+      --bg-row-alt: #162130;
+      --fg: #E2E8F0;
+      --fg-secondary: #A0AEC0;
+      --fg-muted: #718096;
+      --fg-nav: #CBD5E0;
+      --accent: #22D3EE;
+      --accent-light: #0E7490;
+      --accent-hover: #67E8F9;
+      --border: #2D3B4E;
+      --border-light: #243040;
+      --shadow: rgba(0, 0, 0, 0.3);
+      --state-draft: #64748B;
+      --state-submitted: #60A5FA;
+      --state-returned: #FBBF24;
+      --state-review: #A78BFA;
+      --state-approved: #34D399;
+      --state-rejected: #F87171;
+      --state-obs: #FB923C;
+      --state-exempt: #818CF8;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1419;
+    --bg-surface: #1A2332;
+    --bg-code: #1E2D3D;
+    --bg-nav: #151D27;
+    --bg-accent: #0C2D3A;
+    --bg-row-alt: #162130;
+    --fg: #E2E8F0;
+    --fg-secondary: #A0AEC0;
+    --fg-muted: #718096;
+    --fg-nav: #CBD5E0;
+    --accent: #22D3EE;
+    --accent-light: #0E7490;
+    --accent-hover: #67E8F9;
+    --border: #2D3B4E;
+    --border-light: #243040;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --state-draft: #64748B;
+    --state-submitted: #60A5FA;
+    --state-returned: #FBBF24;
+    --state-review: #A78BFA;
+    --state-approved: #34D399;
+    --state-rejected: #F87171;
+    --state-obs: #FB923C;
+    --state-exempt: #818CF8;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    line-height: 1.65;
+    font-size: 15px;
+    margin: 0;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .page-layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    height: calc(100vh - env(safe-area-inset-top, 0px));
+    width: 280px;
+    min-width: 280px;
+    overflow-y: auto;
+    background: var(--bg-nav);
+    border-right: 1px solid var(--border);
+    padding: 2rem 0;
+    z-index: 5;
+  }
+  .sidebar-header {
+    padding-inline: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .sidebar-header h2 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 0.25rem;
+    letter-spacing: -0.01em;
+  }
+  .sidebar-header p {
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+    margin: 0;
+  }
+  .nav-group { margin-bottom: 1rem; }
+  .nav-group-title {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-muted);
+    padding: 0.4rem 1.5rem;
+    margin: 0;
+  }
+  .nav-link {
+    display: block;
+    padding: 0.35rem 1.5rem;
+    font-size: 0.82rem;
+    color: var(--fg-nav);
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .nav-link:hover, .nav-link.active {
+    background: var(--bg-accent);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  /* Main content */
+  .main-content {
+    flex: 1;
+    min-width: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 2.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Mobile nav toggle */
+  .nav-toggle {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    right: max(1.5rem, env(safe-area-inset-right, 0px));
+    z-index: 20;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-size: 1.3rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px var(--shadow);
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 9;
+  }
+
+  @media (max-width: 860px) {
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 10;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .nav-toggle { display: flex; }
+    .nav-overlay.open { display: block; }
+    .main-content { max-width: 100%; }
+  }
+
+  /* Typography */
+  h1 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+    margin: 0 0 0.5rem;
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+  .subtitle {
+    font-size: 1.05rem;
+    color: var(--fg-secondary);
+    margin: 0 0 2.5rem;
+    max-width: 600px;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+    margin: 3rem 0 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    text-wrap: balance;
+    line-height: 1.25;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--fg);
+    margin: 2rem 0 0.75rem;
+    line-height: 1.3;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--fg-secondary);
+    margin: 1.5rem 0 0.5rem;
+  }
+  p { margin: 0 0 1rem; max-width: 65ch; }
+  strong { font-weight: 600; }
+
+  /* Section anchor offset */
+  section[id] {
+    scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 1rem);
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1rem 0 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+  thead th {
+    background: var(--bg-nav);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fg-secondary);
+    padding: 0.65rem 0.85rem;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: top;
+    color: var(--fg);
+  }
+  tr:nth-child(even) td { background: var(--bg-row-alt); }
+  tr:last-child td { border-bottom: none; }
+  td code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    background: var(--bg-code);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  /* Cards / info boxes */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin: 1rem 0;
+  }
+  .card h4 { margin-top: 0; }
+
+  .mapping-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0 1.5rem;
+  }
+  .mapping-item {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .mapping-item .arrow {
+    color: var(--accent);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .mapping-label {
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    line-height: 1.3;
+  }
+  .mapping-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  /* State badges */
+  .state-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2em 0.65em;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .state-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: var(--bg-code);
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    margin: 1rem 0 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--fg);
+    white-space: pre;
+  }
+
+  /* Phase timeline */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 1.5rem 0;
+  }
+  .timeline-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 40px;
+  }
+  .timeline-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+  .timeline-content { flex: 1; min-width: 0; }
+  .timeline-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--fg);
+    margin: 0 0 0.25rem;
+  }
+  .timeline-meta {
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    margin: 0 0 0.35rem;
+  }
+  .timeline-desc {
+    font-size: 0.85rem;
+    color: var(--fg-secondary);
+    margin: 0;
+  }
+
+  /* Figures */
+  figure {
+    margin: 1.5rem 0 2rem;
+  }
+  figcaption {
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+  figure svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* TOC section header chips */
+  .section-chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--bg-accent);
+    padding: 0.15em 0.5em;
+    border-radius: 3px;
+    margin-bottom: 0.25rem;
+  }
+
+  /* Collapsible sheet details */
+  details {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    background: var(--bg-surface);
+  }
+  details + details { margin-top: 0; border-top: none; border-radius: 0; }
+  details:first-of-type { border-radius: 8px 8px 0 0; }
+  details:last-of-type { border-radius: 0 0 8px 8px; }
+  details:only-of-type { border-radius: 8px; }
+  summary {
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--fg);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: '▸';
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    transition: transform 0.15s;
+  }
+  details[open] summary::before { transform: rotate(90deg); }
+  details .detail-content {
+    padding: 0 1.1rem 1rem;
+  }
+
+  /* Scroll to top */
+  .scroll-top {
+    position: fixed;
+    bottom: 5rem;
+    right: max(1.5rem, env(safe-area-inset-right, 0px));
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 8;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+
+  /* Lists */
+  ul, ol { padding-left: 1.5rem; margin: 0.5rem 0 1rem; }
+  li { margin-bottom: 0.3rem; font-size: 0.9rem; }
+
+  .drive-tree {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--fg-secondary);
+  }
+  .drive-tree .folder { color: var(--accent); font-weight: 500; }
+  .drive-tree .file { color: var(--fg-muted); }
+</style>
+
+<div class="nav-overlay" id="navOverlay"></div>
+<button class="nav-toggle" id="navToggle" aria-label="Abrir navegación">☰</button>
+<button class="scroll-top" id="scrollTop" aria-label="Volver arriba">↑</button>
+
+<div class="page-layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>Plataforma CEI</h2>
+      <p>Esquema sobre Google Suite</p>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-title">Visión general</p>
+      <a class="nav-link" href="#intro">Introducción</a>
+      <a class="nav-link" href="#mapeo">Mapeo a Google Suite</a>
+      <a class="nav-link" href="#estados">Máquina de estados</a>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-title">Base de datos</p>
+      <a class="nav-link" href="#ss1">SS1: Protocolos</a>
+      <a class="nav-link" href="#ss2">SS2: Usuarios</a>
+      <a class="nav-link" href="#ss3">SS3: Revisiones</a>
+      <a class="nav-link" href="#ss4">SS4: Archivos y Monitoreo</a>
+      <a class="nav-link" href="#ss5">SS5: Auditoría y Config</a>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-title">Componentes</p>
+      <a class="nav-link" href="#drive">Jerarquía Google Drive</a>
+      <a class="nav-link" href="#forms">Diseño de formularios</a>
+      <a class="nav-link" href="#apps-script">Arquitectura Apps Script</a>
+      <a class="nav-link" href="#dashboards">Dashboards por rol</a>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-title">Implementación</p>
+      <a class="nav-link" href="#seguridad">Seguridad</a>
+      <a class="nav-link" href="#fases">Plan de fases</a>
+      <a class="nav-link" href="#limitaciones">Limitaciones</a>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <section id="intro">
+      <span class="section-chip">REFERENCIA</span>
+      <h1>Plataforma CEI: Comité de Ética en Investigación</h1>
+      <p class="subtitle">Esquema completo para una plataforma de registro, seguimiento y evaluación de ensayos clínicos basada en Google Suite, siguiendo el pipeline de ProEthos2 (OPS/OMS).</p>
+
+      <p>Este documento define la arquitectura de una plataforma que replica el flujo de trabajo de <strong>ProEthos2</strong> — el sistema de referencia de la Organización Panamericana de la Salud para comités de ética — utilizando exclusivamente herramientas de Google Workspace: Sheets como capa de datos, Drive para almacenamiento documental, Apps Script para lógica de negocio y automatización, y Gmail para notificaciones.</p>
+    </section>
+
+    <section id="mapeo">
+      <h2>Mapeo ProEthos2 → Google Suite</h2>
+      <div class="mapping-grid">
+        <div class="mapping-item">
+          <div>
+            <div class="mapping-label">PostgreSQL</div>
+            <div class="mapping-value">Google Sheets</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="mapping-label">5 spreadsheets, ~20 hojas</div>
+        </div>
+        <div class="mapping-item">
+          <div>
+            <div class="mapping-label">Formularios Symfony</div>
+            <div class="mapping-value">Apps Script Web App</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="mapping-label">Wizard 7 pasos (HTML Service)</div>
+        </div>
+        <div class="mapping-item">
+          <div>
+            <div class="mapping-label">File Storage</div>
+            <div class="mapping-value">Google Drive</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="mapping-label">Carpetas jerárquicas</div>
+        </div>
+        <div class="mapping-item">
+          <div>
+            <div class="mapping-label">Workflow Engine</div>
+            <div class="mapping-value">Apps Script</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="mapping-label">Máquina de estados + triggers</div>
+        </div>
+        <div class="mapping-item">
+          <div>
+            <div class="mapping-label">Notificaciones</div>
+            <div class="mapping-value">Gmail</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="mapping-label">MailApp / GmailApp</div>
+        </div>
+        <div class="mapping-item">
+          <div>
+            <div class="mapping-label">Generación PDF</div>
+            <div class="mapping-value">Google Docs</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="mapping-label">Plantillas con merge</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="estados">
+      <h2>Máquina de estados del protocolo</h2>
+      <p>El ciclo de vida de un protocolo transita por <strong>12 estados</strong>, equivalentes al pipeline de ProEthos2. Cada transición es validada por el rol correspondiente y queda registrada en el historial de auditoría.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Código</th><th>Estado</th><th>Responsable</th><th>Transiciones válidas</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-draft) 15%, transparent)"><span class="dot" style="background: var(--state-draft)"></span>B</span></td>
+              <td><strong>Borrador</strong></td>
+              <td>Investigador</td>
+              <td>→ EN</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-submitted) 15%, transparent)"><span class="dot" style="background: var(--state-submitted)"></span>EN</span></td>
+              <td><strong>Enviado</strong></td>
+              <td>Secretaría</td>
+              <td>→ DV, EI</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-returned) 15%, transparent)"><span class="dot" style="background: var(--state-returned)"></span>DV</span></td>
+              <td><strong>Devuelto</strong></td>
+              <td>Investigador</td>
+              <td>→ EN</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-review) 15%, transparent)"><span class="dot" style="background: var(--state-review)"></span>EI</span></td>
+              <td><strong>Evaluación inicial</strong></td>
+              <td>Secretaría</td>
+              <td>→ XN, EX, RC</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-review) 15%, transparent)"><span class="dot" style="background: var(--state-review)"></span>RC</span></td>
+              <td><strong>Revisión comité</strong></td>
+              <td>Miembros CEI</td>
+              <td>→ PR</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-submitted) 15%, transparent)"><span class="dot" style="background: var(--state-submitted)"></span>PR</span></td>
+              <td><strong>Programado</strong></td>
+              <td>Presidente CEI</td>
+              <td>→ AP, NA, OB</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-approved) 15%, transparent)"><span class="dot" style="background: var(--state-approved)"></span>AP</span></td>
+              <td><strong>Aprobado</strong></td>
+              <td>—</td>
+              <td>Final (monitoreo)</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-rejected) 15%, transparent)"><span class="dot" style="background: var(--state-rejected)"></span>NA</span></td>
+              <td><strong>No aprobado</strong></td>
+              <td>—</td>
+              <td>Final</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-obs) 15%, transparent)"><span class="dot" style="background: var(--state-obs)"></span>OB</span></td>
+              <td><strong>Observaciones</strong></td>
+              <td>Investigador</td>
+              <td>→ EN (reenvío)</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-approved) 15%, transparent)"><span class="dot" style="background: var(--state-approved)"></span>EX</span></td>
+              <td><strong>Aprobación expedita</strong></td>
+              <td>—</td>
+              <td>→ AP</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-exempt) 15%, transparent)"><span class="dot" style="background: var(--state-exempt)"></span>XN</span></td>
+              <td><strong>Exento</strong></td>
+              <td>—</td>
+              <td>Final</td>
+            </tr>
+            <tr>
+              <td><span class="state-badge" style="background: color-mix(in srgb, var(--state-rejected) 15%, transparent)"><span class="dot" style="background: var(--state-rejected)"></span>RE</span></td>
+              <td><strong>Retirado</strong></td>
+              <td>Investigador</td>
+              <td>Final</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure>
+        <svg viewBox="0 0 820 520" role="img" aria-label="Diagrama de flujo de estados del protocolo: desde Borrador hasta Aprobado, No Aprobado u otros estados finales, pasando por Enviado, Evaluación Inicial y Revisión de Comité.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
+              <polygon points="0 0, 10 3.5, 0 7" fill="currentColor"/>
+            </marker>
+            <marker id="ah-accent" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
+              <polygon points="0 0, 10 3.5, 0 7" fill="var(--accent)"/>
+            </marker>
+          </defs>
+
+          <!-- Row 1: B → EN → EI -->
+          <rect x="30" y="30" width="90" height="42" rx="6" fill="var(--state-draft)" opacity="0.15" stroke="var(--state-draft)" stroke-width="1.5"/>
+          <text x="75" y="48" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">B</text>
+          <text x="75" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Borrador</text>
+
+          <line x1="120" y1="51" x2="175" y2="51" stroke="currentColor" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="148" y="44" text-anchor="middle" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">enviar</text>
+
+          <rect x="178" y="30" width="90" height="42" rx="6" fill="var(--state-submitted)" opacity="0.15" stroke="var(--state-submitted)" stroke-width="1.5"/>
+          <text x="223" y="48" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">EN</text>
+          <text x="223" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Enviado</text>
+
+          <line x1="268" y1="51" x2="338" y2="51" stroke="currentColor" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="303" y="44" text-anchor="middle" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">aceptar</text>
+
+          <rect x="341" y="30" width="90" height="42" rx="6" fill="var(--state-review)" opacity="0.15" stroke="var(--state-review)" stroke-width="1.5"/>
+          <text x="386" y="48" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">EI</text>
+          <text x="386" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Eval. Inicial</text>
+
+          <!-- DV: returned from EN -->
+          <rect x="178" y="115" width="90" height="42" rx="6" fill="var(--state-returned)" opacity="0.15" stroke="var(--state-returned)" stroke-width="1.5"/>
+          <text x="223" y="133" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">DV</text>
+          <text x="223" y="147" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Devuelto</text>
+
+          <line x1="210" y1="72" x2="210" y2="112" stroke="var(--state-returned)" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="198" y="96" text-anchor="end" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">devolver</text>
+
+          <!-- DV back to EN -->
+          <line x1="240" y1="115" x2="240" y2="75" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#ah)"/>
+          <text x="254" y="96" text-anchor="start" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">reenviar</text>
+
+          <!-- From EI → RC -->
+          <line x1="431" y1="51" x2="501" y2="51" stroke="currentColor" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="466" y="44" text-anchor="middle" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">comité</text>
+
+          <rect x="504" y="30" width="90" height="42" rx="6" fill="var(--state-review)" opacity="0.15" stroke="var(--state-review)" stroke-width="1.5"/>
+          <text x="549" y="48" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">RC</text>
+          <text x="549" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Rev. Comité</text>
+
+          <!-- RC → PR -->
+          <line x1="594" y1="51" x2="664" y2="51" stroke="currentColor" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="629" y="44" text-anchor="middle" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">programar</text>
+
+          <rect x="667" y="30" width="90" height="42" rx="6" fill="var(--state-submitted)" opacity="0.15" stroke="var(--state-submitted)" stroke-width="1.5"/>
+          <text x="712" y="48" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">PR</text>
+          <text x="712" y="62" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Programado</text>
+
+          <!-- EI → XN (down-left) -->
+          <line x1="365" y1="72" x2="365" y2="175" stroke="var(--state-exempt)" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="353" y="128" text-anchor="end" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">eximir</text>
+
+          <rect x="320" y="178" width="90" height="42" rx="6" fill="var(--state-exempt)" opacity="0.15" stroke="var(--state-exempt)" stroke-width="1.5"/>
+          <text x="365" y="196" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">XN</text>
+          <text x="365" y="210" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Exento</text>
+
+          <!-- EI → EX (down) -->
+          <line x1="410" y1="72" x2="490" y2="178" stroke="var(--state-approved)" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="460" y="118" text-anchor="start" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">expedita</text>
+
+          <rect x="460" y="178" width="90" height="42" rx="6" fill="var(--state-approved)" opacity="0.15" stroke="var(--state-approved)" stroke-width="1.5"/>
+          <text x="505" y="196" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">EX</text>
+          <text x="505" y="210" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Expedito</text>
+
+          <!-- Decision row from PR -->
+          <!-- PR → AP -->
+          <line x1="712" y1="72" x2="712" y2="175" stroke="var(--state-approved)" stroke-width="1.5" marker-end="url(#ah)"/>
+          <text x="724" y="128" text-anchor="start" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">aprobar</text>
+
+          <rect x="667" y="178" width="90" height="42" rx="6" fill="var(--state-approved)" opacity="0.2" stroke="var(--state-approved)" stroke-width="2"/>
+          <text x="712" y="196" text-anchor="middle" font-family="var(--font-display)" font-size="12" font-weight="700" fill="currentColor">AP</text>
+          <text x="712" y="210" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Aprobado</text>
+
+          <!-- EX → AP -->
+          <line x1="550" y1="199" x2="664" y2="199" stroke="var(--state-approved)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ah)"/>
+
+          <!-- PR → NA -->
+          <line x1="690" y1="72" x2="630" y2="295" stroke="var(--state-rejected)" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="650" y="185" text-anchor="start" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">rechazar</text>
+
+          <rect x="585" y="298" width="90" height="42" rx="6" fill="var(--state-rejected)" opacity="0.15" stroke="var(--state-rejected)" stroke-width="1.5"/>
+          <text x="630" y="316" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">NA</text>
+          <text x="630" y="330" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">No Aprobado</text>
+
+          <!-- PR → OB -->
+          <line x1="735" y1="72" x2="760" y2="295" stroke="var(--state-obs)" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="762" y="185" text-anchor="start" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">observar</text>
+
+          <rect x="715" y="298" width="90" height="42" rx="6" fill="var(--state-obs)" opacity="0.15" stroke="var(--state-obs)" stroke-width="1.5"/>
+          <text x="760" y="316" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">OB</text>
+          <text x="760" y="330" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Observaciones</text>
+
+          <!-- OB back to EN (long return path) -->
+          <polyline points="760,340 760,380 60,380 60,51 175,51" fill="none" stroke="var(--state-obs)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ah)"/>
+          <text x="400" y="395" text-anchor="middle" font-family="var(--font-mono)" font-size="7" fill="var(--fg-muted)">corregir y reenviar → EN</text>
+
+          <!-- RE: Retirado (global) -->
+          <rect x="30" y="298" width="90" height="42" rx="6" fill="var(--state-rejected)" opacity="0.1" stroke="var(--state-rejected)" stroke-width="1" stroke-dasharray="4,2"/>
+          <text x="75" y="316" text-anchor="middle" font-family="var(--font-display)" font-size="11" font-weight="600" fill="currentColor">RE</text>
+          <text x="75" y="330" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Retirado</text>
+          <text x="75" y="355" text-anchor="middle" font-family="var(--font-body)" font-size="7" fill="var(--fg-muted)" font-style="italic">desde cualquier estado</text>
+
+          <!-- Monitoreo post-aprobación -->
+          <rect x="667" y="248" width="90" height="30" rx="4" fill="var(--bg-accent)" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="712" y="267" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--accent)">Monitoreo</text>
+          <line x1="712" y1="220" x2="712" y2="246" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#ah-accent)"/>
+
+          <!-- Legend -->
+          <rect x="30" y="430" width="200" height="70" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="0.5" opacity="0.8"/>
+          <text x="45" y="448" font-family="var(--font-display)" font-size="8" font-weight="600" fill="var(--fg-muted)">LEYENDA</text>
+          <line x1="45" y1="460" x2="75" y2="460" stroke="currentColor" stroke-width="1.2" marker-end="url(#ah)"/>
+          <text x="82" y="463" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Transición directa</text>
+          <line x1="45" y1="478" x2="75" y2="478" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ah)"/>
+          <text x="82" y="481" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Retorno / derivación</text>
+        </svg>
+        <figcaption>Flujo de estados del protocolo — equivalente al pipeline ProEthos2 adaptado para el CEI</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SPREADSHEET 1: PROTOCOLOS -->
+    <!-- ============================================ -->
+    <section id="ss1">
+      <h2>Spreadsheet 1: CEI_Protocolos</h2>
+      <p>Hoja de cálculo central con los datos del protocolo, envíos versionados, equipo de investigación, países y sitios.</p>
+
+      <details open>
+        <summary>Protocolos — Entidad central</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Validación</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>UUID auto</td><td>PK — Identificador único</td></tr>
+                <tr><td><code>codigo</code></td><td>TEXT</td><td>CEI-YYYY-NNNN</td><td>Código legible secuencial</td></tr>
+                <tr><td><code>titulo</code></td><td>TEXT</td><td>Requerido, max 500</td><td>Título científico completo</td></tr>
+                <tr><td><code>titulo_publico</code></td><td>TEXT</td><td>Max 300</td><td>Título simplificado</td></tr>
+                <tr><td><code>investigador_principal_id</code></td><td>TEXT</td><td>FK→Usuarios</td><td>IP responsable</td></tr>
+                <tr><td><code>investigador_principal_nombre</code></td><td>TEXT</td><td>—</td><td>Desnormalizado para visualización</td></tr>
+                <tr><td><code>investigador_principal_email</code></td><td>TEXT</td><td>—</td><td>Desnormalizado</td></tr>
+                <tr><td><code>institucion_origen</code></td><td>TEXT</td><td>Requerido</td><td>Institución del IP</td></tr>
+                <tr><td><code>estado</code></td><td>TEXT</td><td>Lista: B, EN, DV, EI, RC, PR, AP, NA, OB, EX, XN, RE</td><td>Estado actual</td></tr>
+                <tr><td><code>tipo_estudio</code></td><td>TEXT</td><td>Lista validada</td><td>Ensayo Clínico Fase I/II/III/IV, Observacional, Epidemiológico, Dispositivo Médico, Otro</td></tr>
+                <tr><td><code>tipo_revision</code></td><td>TEXT</td><td>Lista: Completa, Expedita, Exenta, Pendiente</td><td>Vía de revisión asignada</td></tr>
+                <tr><td><code>version_actual</code></td><td>NUMBER</td><td>≥1, entero</td><td>Número de versión vigente</td></tr>
+                <tr><td><code>envio_actual_id</code></td><td>TEXT</td><td>FK→Envíos</td><td>Envío activo actual</td></tr>
+                <tr><td><code>secretario_asignado_id</code></td><td>TEXT</td><td>FK→Usuarios</td><td>Secretario asignado</td></tr>
+                <tr><td><code>reunion_asignada_id</code></td><td>TEXT</td><td>FK→Reuniones</td><td>Reunión de comité asignada</td></tr>
+                <tr><td><code>fecha_creacion</code></td><td>DATETIME</td><td>Auto</td><td>Timestamp de creación</td></tr>
+                <tr><td><code>fecha_primer_envio</code></td><td>DATETIME</td><td>—</td><td>Primer envío a secretaría</td></tr>
+                <tr><td><code>fecha_decision_final</code></td><td>DATETIME</td><td>—</td><td>Fecha de resolución</td></tr>
+                <tr><td><code>fecha_vencimiento_aprobacion</code></td><td>DATE</td><td>—</td><td>Vencimiento (1 año post-aprobación)</td></tr>
+                <tr><td><code>resolucion_numero</code></td><td>TEXT</td><td>—</td><td>Número de resolución formal</td></tr>
+                <tr><td><code>notas_internas</code></td><td>TEXT</td><td>—</td><td>Solo visible para secretaría/admin</td></tr>
+                <tr><td><code>carpeta_drive_id</code></td><td>TEXT</td><td>—</td><td>ID de carpeta en Google Drive</td></tr>
+                <tr><td><code>activo</code></td><td>BOOLEAN</td><td>TRUE/FALSE</td><td>Soft delete</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Envíos — Envíos versionados (una fila por versión)</summary>
+        <div class="detail-content">
+          <p>Cada envío contiene los datos del wizard de 7 pasos. Cuando el protocolo recibe observaciones, se clona automáticamente una nueva versión.</p>
+          <h4>Campos de cabecera</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>envio_id</code></td><td>TEXT</td><td>PK — UUID</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos</td></tr>
+                <tr><td><code>version</code></td><td>NUMBER</td><td>Número de versión (1, 2, 3…)</td></tr>
+                <tr><td><code>estado_envio</code></td><td>TEXT</td><td>Borrador / Completo / Enviado</td></tr>
+                <tr><td><code>paso_actual</code></td><td>NUMBER</td><td>Último paso completado (1–7)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Paso 1: Información básica</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>titulo_cientifico</code></td><td>TEXT</td><td>Título científico (requerido)</td></tr>
+                <tr><td><code>titulo_publico</code></td><td>TEXT</td><td>Título para público general</td></tr>
+                <tr><td><code>acronimo</code></td><td>TEXT</td><td>Acrónimo del estudio</td></tr>
+                <tr><td><code>tipo_estudio</code></td><td>TEXT</td><td>Tipo de estudio</td></tr>
+                <tr><td><code>fase_clinica</code></td><td>TEXT</td><td>Fase I / II / III / IV / N/A</td></tr>
+                <tr><td><code>es_multicentrico</code></td><td>BOOLEAN</td><td>Estudio multicéntrico</td></tr>
+                <tr><td><code>resumen_protocolo</code></td><td>TEXT</td><td>Resumen técnico (max 3000)</td></tr>
+                <tr><td><code>justificacion</code></td><td>TEXT</td><td>Justificación científica (requerido)</td></tr>
+                <tr><td><code>objetivos_generales</code></td><td>TEXT</td><td>Objetivos generales (requerido)</td></tr>
+                <tr><td><code>objetivos_especificos</code></td><td>TEXT</td><td>Objetivos específicos</td></tr>
+                <tr><td><code>hipotesis</code></td><td>TEXT</td><td>Hipótesis del estudio</td></tr>
+                <tr><td><code>palabras_clave</code></td><td>TEXT</td><td>Separadas por punto y coma</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Paso 3: Diseño del estudio y participantes</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>diseno_estudio</code></td><td>TEXT</td><td>Aleatorizado, Cohorte, Caso-control, Transversal, etc.</td></tr>
+                <tr><td><code>enmascaramiento</code></td><td>TEXT</td><td>Abierto, Simple ciego, Doble ciego, Triple ciego</td></tr>
+                <tr><td><code>grupo_control</code></td><td>TEXT</td><td>Placebo, Tratamiento activo, Sin control</td></tr>
+                <tr><td><code>poblacion_estudio</code></td><td>TEXT</td><td>Descripción de la población (requerido)</td></tr>
+                <tr><td><code>rango_edad_min</code> / <code>max</code></td><td>NUMBER</td><td>Rango de edad elegible</td></tr>
+                <tr><td><code>genero_participantes</code></td><td>TEXT</td><td>Ambos / Femenino / Masculino</td></tr>
+                <tr><td><code>tamano_muestra</code></td><td>NUMBER</td><td>Tamaño de muestra total</td></tr>
+                <tr><td><code>criterios_inclusion</code></td><td>TEXT</td><td>Criterios de inclusión (requerido)</td></tr>
+                <tr><td><code>criterios_exclusion</code></td><td>TEXT</td><td>Criterios de exclusión (requerido)</td></tr>
+                <tr><td><code>intervenciones_descripcion</code></td><td>TEXT</td><td>Descripción de intervenciones</td></tr>
+                <tr><td><code>producto_investigacion</code></td><td>TEXT</td><td>Nombre del fármaco/dispositivo</td></tr>
+                <tr><td><code>variable_resultado_primario</code></td><td>TEXT</td><td>Endpoint primario (requerido)</td></tr>
+                <tr><td><code>variables_resultado_secundario</code></td><td>TEXT</td><td>Endpoints secundarios</td></tr>
+                <tr><td><code>plan_analisis_estadistico</code></td><td>TEXT</td><td>Plan de análisis</td></tr>
+                <tr><td><code>manejo_eventos_adversos</code></td><td>TEXT</td><td>Protocolo de eventos adversos</td></tr>
+                <tr><td><code>estado_reclutamiento</code></td><td>TEXT</td><td>No iniciado, En curso, Completado, Suspendido</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Paso 4: Aspectos administrativos y financieros</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>patrocinador_nombre</code></td><td>TEXT</td><td>Nombre del patrocinador</td></tr>
+                <tr><td><code>patrocinador_pais</code></td><td>TEXT</td><td>País del patrocinador</td></tr>
+                <tr><td><code>fuente_financiamiento</code></td><td>TEXT</td><td>Industria, Gobierno, Académico, ONG, Autofinanciado</td></tr>
+                <tr><td><code>monto_financiamiento</code></td><td>NUMBER</td><td>Monto total</td></tr>
+                <tr><td><code>tiene_seguro</code></td><td>BOOLEAN</td><td>Cobertura de seguro (requerido)</td></tr>
+                <tr><td><code>compania_seguro</code></td><td>TEXT</td><td>Compañía de seguro (condicional)</td></tr>
+                <tr><td><code>declaracion_conflicto_intereses</code></td><td>TEXT</td><td>Declaración de conflictos (requerido)</td></tr>
+                <tr><td><code>pago_participantes</code></td><td>BOOLEAN</td><td>Se paga a participantes</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Paso 7: Declaración y envío</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>declaracion_helsinki</code></td><td>BOOLEAN</td><td>Acepta Declaración de Helsinki (requerido TRUE)</td></tr>
+                <tr><td><code>declaracion_veracidad</code></td><td>BOOLEAN</td><td>Declaración de veracidad (requerido TRUE)</td></tr>
+                <tr><td><code>consentimiento_datos</code></td><td>BOOLEAN</td><td>Consentimiento uso de datos (requerido TRUE)</td></tr>
+                <tr><td><code>firma_ip_nombre</code></td><td>TEXT</td><td>Nombre del firmante</td></tr>
+                <tr><td><code>firma_ip_fecha</code></td><td>DATETIME</td><td>Fecha/hora de firma</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>EquipoInvestigacion — Miembros del equipo (Paso 2)</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>equipo_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>envio_id</code></td><td>TEXT</td><td>FK→Envíos</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos</td></tr>
+                <tr><td><code>rol</code></td><td>TEXT</td><td>IP, Sub-investigador, Co-investigador, Coordinador, Bioestadístico, Monitor</td></tr>
+                <tr><td><code>nombre_completo</code></td><td>TEXT</td><td>Nombre y apellido (requerido)</td></tr>
+                <tr><td><code>titulo_profesional</code></td><td>TEXT</td><td>Dr., Lic., etc.</td></tr>
+                <tr><td><code>institucion</code></td><td>TEXT</td><td>Institución de afiliación (requerido)</td></tr>
+                <tr><td><code>email</code></td><td>TEXT</td><td>Email de contacto</td></tr>
+                <tr><td><code>matricula_profesional</code></td><td>TEXT</td><td>Número de matrícula</td></tr>
+                <tr><td><code>capacitacion_gcp</code></td><td>BOOLEAN</td><td>Capacitación en BPC/GCP</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>PaisesEstudio + SitiosInvestigacion</summary>
+        <div class="detail-content">
+          <h4>PaisesEstudio</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>pais_estudio_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>envio_id</code></td><td>TEXT</td><td>FK→Envíos</td></tr>
+                <tr><td><code>pais_nombre</code></td><td>TEXT</td><td>Nombre del país</td></tr>
+                <tr><td><code>cantidad_sitios</code></td><td>NUMBER</td><td>Sitios en ese país</td></tr>
+                <tr><td><code>es_pais_coordinador</code></td><td>BOOLEAN</td><td>Es el país coordinador</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>SitiosInvestigacion</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>sitio_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>envio_id</code></td><td>TEXT</td><td>FK→Envíos</td></tr>
+                <tr><td><code>nombre_institucion</code></td><td>TEXT</td><td>Nombre del sitio (requerido)</td></tr>
+                <tr><td><code>direccion</code></td><td>TEXT</td><td>Dirección</td></tr>
+                <tr><td><code>ciudad</code></td><td>TEXT</td><td>Ciudad</td></tr>
+                <tr><td><code>provincia</code></td><td>TEXT</td><td>Provincia</td></tr>
+                <tr><td><code>pais</code></td><td>TEXT</td><td>País</td></tr>
+                <tr><td><code>investigador_sitio</code></td><td>TEXT</td><td>IP del sitio</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SPREADSHEET 2: USUARIOS -->
+    <!-- ============================================ -->
+    <section id="ss2">
+      <h2>Spreadsheet 2: CEI_Usuarios</h2>
+      <p>Gestión de usuarios, roles y permisos. Cada usuario se autentica con su cuenta Google.</p>
+
+      <details open>
+        <summary>Usuarios</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>usuario_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>email</code></td><td>TEXT</td><td>Email Google — login (requerido, único)</td></tr>
+                <tr><td><code>nombre</code> / <code>apellido</code></td><td>TEXT</td><td>Nombre y apellido</td></tr>
+                <tr><td><code>titulo_profesional</code></td><td>TEXT</td><td>Título académico</td></tr>
+                <tr><td><code>especialidad</code></td><td>TEXT</td><td>Especialidad</td></tr>
+                <tr><td><code>institucion</code></td><td>TEXT</td><td>Institución principal</td></tr>
+                <tr><td><code>rol_principal</code></td><td>TEXT</td><td>Investigador, Secretario, Miembro_Comite, Presidente_Comite, Administrador</td></tr>
+                <tr><td><code>roles_adicionales</code></td><td>TEXT</td><td>Separados por punto y coma</td></tr>
+                <tr><td><code>es_revisor</code></td><td>BOOLEAN</td><td>Puede actuar como revisor</td></tr>
+                <tr><td><code>areas_expertise</code></td><td>TEXT</td><td>Áreas de conocimiento</td></tr>
+                <tr><td><code>activo</code></td><td>BOOLEAN</td><td>Cuenta activa</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>RolesPermisos — Matriz de permisos por rol</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Permiso</th><th>Investigador</th><th>Secretario</th><th>Miembro CEI</th><th>Presidente</th><th>Admin</th></tr></thead>
+              <tbody>
+                <tr><td>Crear protocolo</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+                <tr><td>Editar protocolo propio</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+                <tr><td>Ver todos los protocolos</td><td>—</td><td>✓</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Cambiar estado</td><td>—</td><td>✓</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Asignar revisor</td><td>—</td><td>✓</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Evaluar protocolo</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>—</td></tr>
+                <tr><td>Aprobar / rechazar</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+                <tr><td>Gestionar reuniones</td><td>—</td><td>✓</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Gestionar usuarios</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+                <tr><td>Ver reportes</td><td>—</td><td>✓</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Exportar datos</td><td>—</td><td>✓</td><td>—</td><td>✓</td><td>✓</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SPREADSHEET 3: REVISIONES -->
+    <!-- ============================================ -->
+    <section id="ss3">
+      <h2>Spreadsheet 3: CEI_Revisiones</h2>
+      <p>Revisiones éticas, reuniones del comité, decisiones y comentarios.</p>
+
+      <details open>
+        <summary>Revisiones — Evaluación ética (7 criterios)</summary>
+        <div class="detail-content">
+          <p>Cada revisor completa una evaluación estructurada con los 7 criterios éticos de ProEthos2, adaptados de las pautas CIOMS.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>revision_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos</td></tr>
+                <tr><td><code>envio_id</code></td><td>TEXT</td><td>FK→Envíos (versión evaluada)</td></tr>
+                <tr><td><code>revisor_id</code></td><td>TEXT</td><td>FK→Usuarios</td></tr>
+                <tr><td><code>fecha_revision</code></td><td>DATETIME</td><td>Fecha de la revisión</td></tr>
+                <tr><td colspan="3" style="background:var(--bg-accent);font-weight:600;color:var(--accent)">Criterio 1: Valor Social y Científico</td></tr>
+                <tr><td><code>c1_valor_social_evaluacion</code></td><td>TEXT</td><td>Adecuado / Parcialmente Adecuado / Inadecuado / No Aplica</td></tr>
+                <tr><td><code>c1_valor_social_comentarios</code></td><td>TEXT</td><td>Comentarios</td></tr>
+                <tr><td colspan="3" style="background:var(--bg-accent);font-weight:600;color:var(--accent)">Criterio 2: Validez Científica</td></tr>
+                <tr><td><code>c2_validez_cientifica_evaluacion</code></td><td>TEXT</td><td>Evaluación</td></tr>
+                <tr><td><code>c2_validez_cientifica_comentarios</code></td><td>TEXT</td><td>Comentarios</td></tr>
+                <tr><td colspan="3" style="background:var(--bg-accent);font-weight:600;color:var(--accent)">Criterio 3: Selección Equitativa de Participantes</td></tr>
+                <tr><td><code>c3_seleccion_equitativa_evaluacion</code></td><td>TEXT</td><td>Evaluación</td></tr>
+                <tr><td><code>c3_seleccion_equitativa_comentarios</code></td><td>TEXT</td><td>Comentarios</td></tr>
+                <tr><td colspan="3" style="background:var(--bg-accent);font-weight:600;color:var(--accent)">Criterio 4: Balance Riesgo-Beneficio Favorable</td></tr>
+                <tr><td><code>c4_balance_favorable_evaluacion</code></td><td>TEXT</td><td>Evaluación</td></tr>
+                <tr><td><code>c4_balance_favorable_comentarios</code></td><td>TEXT</td><td>Comentarios</td></tr>
+                <tr><td colspan="3" style="background:var(--bg-accent);font-weight:600;color:var(--accent)">Criterio 5: Consentimiento Informado</td></tr>
+                <tr><td><code>c5_consentimiento_evaluacion</code></td><td>TEXT</td><td>Evaluación</td></tr>
+                <tr><td><code>c5_consentimiento_comentarios</code></td><td>TEXT</td><td>Comentarios</td></tr>
+                <tr><td colspan="3" style="background:var(--bg-accent);font-weight:600;color:var(--accent)">Criterio 6: Respeto a los Participantes</td></tr>
+                <tr><td><code>c6_respeto_participantes_evaluacion</code></td><td>TEXT</td><td>Evaluación</td></tr>
+                <tr><td><code>c6_respeto_participantes_comentarios</code></td><td>TEXT</td><td>Comentarios</td></tr>
+                <tr><td colspan="3" style="background:var(--bg-accent);font-weight:600;color:var(--accent)">Criterio 7: Otros Comentarios</td></tr>
+                <tr><td><code>c7_otros_comentarios</code></td><td>TEXT</td><td>Comentarios adicionales</td></tr>
+                <tr><td colspan="3" style="background:var(--bg-row-alt);font-weight:600">Resumen de la revisión</td></tr>
+                <tr><td><code>recomendacion_revisor</code></td><td>TEXT</td><td>Aprobar, No Aprobar, Aprobar con Observaciones, Solicitar Modificaciones</td></tr>
+                <tr><td><code>clasificacion_riesgo</code></td><td>TEXT</td><td>Riesgo Mínimo / Mayor al Mínimo / Alto</td></tr>
+                <tr><td><code>resumen_revision</code></td><td>TEXT</td><td>Resumen general (requerido)</td></tr>
+                <tr><td><code>requiere_seguimiento_especial</code></td><td>BOOLEAN</td><td>Monitoreo especial post-aprobación</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>AsignacionRevisores</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>asignacion_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos</td></tr>
+                <tr><td><code>revisor_id</code></td><td>TEXT</td><td>FK→Usuarios</td></tr>
+                <tr><td><code>tipo_revisor</code></td><td>TEXT</td><td>Primario / Secundario</td></tr>
+                <tr><td><code>fecha_asignacion</code></td><td>DATETIME</td><td>Fecha de asignación</td></tr>
+                <tr><td><code>fecha_limite</code></td><td>DATE</td><td>Fecha límite (requerido)</td></tr>
+                <tr><td><code>estado_revision</code></td><td>TEXT</td><td>Pendiente, En Curso, Completada, Vencida</td></tr>
+                <tr><td><code>tiene_conflicto_interes</code></td><td>BOOLEAN</td><td>Declaró conflicto</td></tr>
+                <tr><td><code>revision_id</code></td><td>TEXT</td><td>FK→Revisiones (resultado)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Reuniones + AsistenciaReunion</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>reunion_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>numero_reunion</code></td><td>TEXT</td><td>Secuencial anual: YYYY-NN</td></tr>
+                <tr><td><code>fecha</code></td><td>DATE</td><td>Fecha (requerido)</td></tr>
+                <tr><td><code>tipo</code></td><td>TEXT</td><td>Ordinaria / Extraordinaria</td></tr>
+                <tr><td><code>estado_reunion</code></td><td>TEXT</td><td>Programada, En Curso, Finalizada, Cancelada</td></tr>
+                <tr><td><code>quorum</code></td><td>NUMBER</td><td>Miembros presentes</td></tr>
+                <tr><td><code>presidente_reunion</code></td><td>TEXT</td><td>FK→Usuarios</td></tr>
+                <tr><td><code>acta_texto</code></td><td>TEXT</td><td>Acta/minuta</td></tr>
+                <tr><td><code>acta_archivo_id</code></td><td>TEXT</td><td>PDF del acta firmada</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>DecisionesProtocolo — Decisiones formales</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>decision_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos</td></tr>
+                <tr><td><code>reunion_id</code></td><td>TEXT</td><td>FK→Reuniones (donde se decidió)</td></tr>
+                <tr><td><code>decision</code></td><td>TEXT</td><td>AP / NA / OB / EX / XN</td></tr>
+                <tr><td><code>votos_favor</code> / <code>contra</code> / <code>abstenciones</code></td><td>NUMBER</td><td>Resultado de votación</td></tr>
+                <tr><td><code>fundamentacion</code></td><td>TEXT</td><td>Fundamentación (requerido)</td></tr>
+                <tr><td><code>observaciones_para_investigador</code></td><td>TEXT</td><td>Observaciones a comunicar</td></tr>
+                <tr><td><code>plazo_respuesta_dias</code></td><td>NUMBER</td><td>Plazo si tiene observaciones</td></tr>
+                <tr><td><code>vigencia_aprobacion_meses</code></td><td>NUMBER</td><td>Meses de vigencia (default 12)</td></tr>
+                <tr><td><code>resolucion_numero</code></td><td>TEXT</td><td>Número de resolución</td></tr>
+                <tr><td><code>resolucion_archivo_id</code></td><td>TEXT</td><td>PDF de resolución</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>ComentariosProtocolo</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>comentario_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos</td></tr>
+                <tr><td><code>autor_id</code></td><td>TEXT</td><td>FK→Usuarios</td></tr>
+                <tr><td><code>tipo</code></td><td>TEXT</td><td>Interno / Para_Investigador / Sistema</td></tr>
+                <tr><td><code>contenido</code></td><td>TEXT</td><td>Texto (requerido)</td></tr>
+                <tr><td><code>archivo_adjunto_id</code></td><td>TEXT</td><td>Archivo adjunto</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SPREADSHEET 4: ARCHIVOS Y MONITOREO -->
+    <!-- ============================================ -->
+    <section id="ss4">
+      <h2>Spreadsheet 4: CEI_Archivos_Monitoreo</h2>
+      <p>Metadatos de archivos subidos a Drive, monitoreo post-aprobación, costos y registros de ensayos clínicos.</p>
+
+      <details open>
+        <summary>Archivos — Metadatos de documentos (Paso 6)</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>archivo_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>envio_id</code></td><td>TEXT</td><td>FK→Envíos</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos</td></tr>
+                <tr><td><code>tipo_documento</code></td><td>TEXT</td><td>Protocolo, Consentimiento_Informado, Brochure_Investigador, CV, Seguro, Acuerdo_Institucional, CRF, Aprobacion_ANMAT, Presupuesto, Carta_Presentacion, Otro</td></tr>
+                <tr><td><code>nombre_original</code></td><td>TEXT</td><td>Nombre original del archivo</td></tr>
+                <tr><td><code>version_documento</code></td><td>NUMBER</td><td>Versión del documento (≥1)</td></tr>
+                <tr><td><code>drive_file_id</code></td><td>TEXT</td><td>ID del archivo en Drive (requerido)</td></tr>
+                <tr><td><code>drive_url</code></td><td>TEXT</td><td>URL directa</td></tr>
+                <tr><td><code>tamano_bytes</code></td><td>NUMBER</td><td>Tamaño</td></tr>
+                <tr><td><code>mime_type</code></td><td>TEXT</td><td>Tipo MIME</td></tr>
+                <tr><td><code>es_version_vigente</code></td><td>BOOLEAN</td><td>Versión actual del documento</td></tr>
+                <tr><td><code>reemplaza_archivo_id</code></td><td>TEXT</td><td>Archivo que reemplaza (cadena de versiones)</td></tr>
+                <tr><td><code>estado</code></td><td>TEXT</td><td>Activo / Reemplazado / Eliminado</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Tipos de documento requeridos para envío</h4>
+          <ol>
+            <li><strong>Protocolo de investigación</strong> (requerido)</li>
+            <li><strong>Consentimiento informado</strong> (requerido)</li>
+            <li>Formulario de asentimiento (si aplica menores)</li>
+            <li><strong>Brochure del investigador</strong> (requerido para ensayos clínicos)</li>
+            <li><strong>CV del investigador principal</strong> (requerido)</li>
+            <li>CV de co-investigadores</li>
+            <li>Póliza de seguro</li>
+            <li>Acuerdo institucional</li>
+            <li>Formulario CRF</li>
+            <li>Aprobación ANMAT (si aplica)</li>
+            <li>Aprobación de otro CEI</li>
+            <li>Presupuesto detallado</li>
+            <li>Carta de presentación</li>
+            <li>Material publicitario para reclutamiento</li>
+            <li>Instrumento de recolección de datos</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>Monitoreo — Acciones post-aprobación</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>monitoreo_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos (aprobado)</td></tr>
+                <tr><td><code>tipo_accion</code></td><td>TEXT</td><td>Informe Anual, Enmienda Sustancial/No Sustancial, Evento Adverso Grave, Desviación, Informe Final, Suspensión, Cierre Anticipado, Notificación Regulatoria</td></tr>
+                <tr><td><code>codigo_monitoreo</code></td><td>TEXT</td><td>CEI-YYYY-NNNN-M-NN</td></tr>
+                <tr><td><code>titulo</code></td><td>TEXT</td><td>Título descriptivo (requerido)</td></tr>
+                <tr><td><code>descripcion</code></td><td>TEXT</td><td>Descripción detallada (requerido)</td></tr>
+                <tr><td><code>estado_monitoreo</code></td><td>TEXT</td><td>Enviado, En Revisión, Aprobado, Requiere Acción, Cerrado</td></tr>
+                <tr><td><code>decision_comite</code></td><td>TEXT</td><td>Decisión del comité</td></tr>
+                <tr><td><code>archivo_reporte_id</code></td><td>TEXT</td><td>FK→Archivos</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Costos + EnsayoClinicoRegistro</summary>
+        <div class="detail-content">
+          <h4>Costos (detalle presupuestario)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>costo_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>envio_id</code></td><td>TEXT</td><td>FK→Envíos</td></tr>
+                <tr><td><code>concepto</code></td><td>TEXT</td><td>Concepto del gasto</td></tr>
+                <tr><td><code>categoria</code></td><td>TEXT</td><td>Personal, Equipamiento, Insumos, Servicios, Seguros, Otros</td></tr>
+                <tr><td><code>monto</code></td><td>NUMBER</td><td>Monto</td></tr>
+                <tr><td><code>moneda</code></td><td>TEXT</td><td>ARS, USD, EUR</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>EnsayoClinicoRegistro</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>registro_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>envio_id</code></td><td>TEXT</td><td>FK→Envíos</td></tr>
+                <tr><td><code>registro_nombre</code></td><td>TEXT</td><td>ClinicalTrials.gov, RENIS (Argentina), REPIS, WHO ICTRP, EudraCT, Otro</td></tr>
+                <tr><td><code>numero_registro</code></td><td>TEXT</td><td>Número/ID</td></tr>
+                <tr><td><code>url_registro</code></td><td>TEXT</td><td>URL del registro</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SPREADSHEET 5: AUDIT + CONFIG -->
+    <!-- ============================================ -->
+    <section id="ss5">
+      <h2>Spreadsheet 5: CEI_AuditTrail_Config</h2>
+      <p>Historial de auditoría, log de notificaciones, configuración del sistema y tablas de referencia.</p>
+
+      <details open>
+        <summary>HistorialProtocolo — Pista de auditoría completa</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>historial_id</code></td><td>TEXT</td><td>PK</td></tr>
+                <tr><td><code>protocolo_id</code></td><td>TEXT</td><td>FK→Protocolos</td></tr>
+                <tr><td><code>timestamp</code></td><td>DATETIME</td><td>Momento exacto (auto)</td></tr>
+                <tr><td><code>usuario_id</code></td><td>TEXT</td><td>FK→Usuarios</td></tr>
+                <tr><td><code>usuario_nombre</code></td><td>TEXT</td><td>Nombre</td></tr>
+                <tr><td><code>accion</code></td><td>TEXT</td><td>Tipo de acción</td></tr>
+                <tr><td><code>estado_anterior</code></td><td>TEXT</td><td>Estado antes de la acción</td></tr>
+                <tr><td><code>estado_nuevo</code></td><td>TEXT</td><td>Estado después</td></tr>
+                <tr><td><code>detalle</code></td><td>TEXT</td><td>Descripción de la acción</td></tr>
+                <tr><td><code>datos_json</code></td><td>TEXT</td><td>JSON con datos adicionales (diff)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Notificaciones — Log de emails</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tipo de notificación</th><th>Destinatario</th><th>Trigger</th></tr></thead>
+              <tbody>
+                <tr><td>Envío recibido</td><td>Secretaría + Investigador</td><td>Estado → EN</td></tr>
+                <tr><td>Devolución</td><td>Investigador</td><td>Estado → DV</td></tr>
+                <tr><td>Asignación de revisor</td><td>Revisor asignado</td><td>Asignación creada</td></tr>
+                <tr><td>Recordatorio de revisión</td><td>Revisor</td><td>Trigger diario (plazo próximo)</td></tr>
+                <tr><td>Revisión completada</td><td>Secretaría</td><td>Revisión marcada final</td></tr>
+                <tr><td>Reunión programada</td><td>Todo el comité</td><td>Reunión creada</td></tr>
+                <tr><td>Decisión (aprobación)</td><td>Investigador</td><td>Estado → AP</td></tr>
+                <tr><td>Decisión (rechazo)</td><td>Investigador</td><td>Estado → NA</td></tr>
+                <tr><td>Observaciones</td><td>Investigador</td><td>Estado → OB</td></tr>
+                <tr><td>Vencimiento próximo</td><td>Investigador</td><td>Trigger diario (30/15/7 días)</td></tr>
+                <tr><td>Informe anual requerido</td><td>Investigador</td><td>Trigger semanal</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Configuracion — Parámetros del sistema</summary>
+        <div class="detail-content">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Clave</th><th>Valor default</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr><td><code>nombre_comite</code></td><td>Comité de Ética en Investigación</td><td>Nombre oficial</td></tr>
+                <tr><td><code>codigo_prefijo</code></td><td>CEI</td><td>Prefijo para códigos</td></tr>
+                <tr><td><code>quorum_minimo</code></td><td>5</td><td>Quórum mínimo para reuniones</td></tr>
+                <tr><td><code>vigencia_aprobacion_meses</code></td><td>12</td><td>Meses de vigencia de aprobación</td></tr>
+                <tr><td><code>dias_plazo_revision</code></td><td>15</td><td>Días para completar revisión</td></tr>
+                <tr><td><code>dias_plazo_observaciones</code></td><td>30</td><td>Días para responder observaciones</td></tr>
+                <tr><td><code>max_tamano_archivo_mb</code></td><td>25</td><td>Tamaño máximo por archivo</td></tr>
+                <tr><td><code>tipos_archivo_permitidos</code></td><td>pdf,doc,docx,xls,xlsx,jpg,png</td><td>Extensiones permitidas</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- GOOGLE DRIVE -->
+    <!-- ============================================ -->
+    <section id="drive">
+      <h2>Jerarquía Google Drive</h2>
+      <p>Estructura de carpetas creada automáticamente por Apps Script. Cada protocolo obtiene su propia carpeta con subcarpetas por versión de envío.</p>
+
+      <div class="code-block"><span class="drive-tree"><span class="folder">CEI_ComiteEticaInvestigacion/</span>
+├── <span class="folder">00_Sistema/</span>
+│   ├── <span class="folder">Plantillas/</span>
+│   │   ├── <span class="file">Plantilla_Resolucion_Aprobacion.gdoc</span>
+│   │   ├── <span class="file">Plantilla_Resolucion_No_Aprobacion.gdoc</span>
+│   │   ├── <span class="file">Plantilla_Notificacion_Envio.gdoc</span>
+│   │   ├── <span class="file">Modelo_ConsentimientoInformado.gdoc</span>
+│   │   └── <span class="file">Guia_Investigador.pdf</span>
+│   ├── <span class="folder">Logos/</span>
+│   └── <span class="folder">Documentos_Referencia/</span>
+│       ├── <span class="file">Declaracion_Helsinki.pdf</span>
+│       └── <span class="file">Disposicion_ANMAT_6677.pdf</span>
+│
+├── <span class="folder">01_Protocolos/</span>
+│   └── <span class="folder">2024/</span>
+│       └── <span class="folder">CEI-2024-0001_Garcia/</span>
+│           ├── <span class="folder">v1_Envio/</span>
+│           │   ├── <span class="file">Protocolo_v1.pdf</span>
+│           │   ├── <span class="file">ConsentimientoInformado_v1.pdf</span>
+│           │   └── <span class="file">CV_InvestigadorPrincipal.pdf</span>
+│           ├── <span class="folder">v2_Envio/</span>  (versiones corregidas)
+│           ├── <span class="folder">Revisiones/</span>
+│           ├── <span class="folder">Resoluciones/</span>
+│           ├── <span class="folder">Correspondencia/</span>
+│           └── <span class="folder">Monitoreo/</span>
+│
+├── <span class="folder">02_Reuniones/</span>
+│   └── <span class="folder">2024/</span>
+│       └── <span class="folder">Reunion_2024-01_2024-01-15/</span>
+│           ├── <span class="file">Agenda_2024-01.pdf</span>
+│           └── <span class="file">Acta_2024-01.pdf</span>
+│
+├── <span class="folder">03_Reportes/</span>
+│
+└── <span class="folder">04_PDFs_Generados/</span></span></div>
+
+      <div class="card">
+        <h4>Reglas de gestión de Drive (enforced por Apps Script)</h4>
+        <ul>
+          <li>Al crear un protocolo → crear automáticamente su jerarquía de carpetas</li>
+          <li>Cada versión de envío → subcarpeta propia (<code>v1_Envio/</code>, <code>v2_Envio/</code>)</li>
+          <li>Convención de nombres: <code>{TipoDoc}_{CódigoProtocolo}_v{N}_{fecha}.{ext}</code></li>
+          <li>Permisos Drive: carpeta del protocolo compartida con IP; carpeta de revisiones restringida al comité; resoluciones compartidas con IP post-decisión</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FORMULARIOS -->
+    <!-- ============================================ -->
+    <section id="forms">
+      <h2>Diseño de formularios</h2>
+
+      <h3>Form A: Wizard de envío de protocolo (Apps Script Web App)</h3>
+      <p>Formulario de 7 pasos servido por Apps Script <code>doGet()</code>. No es un Google Form estándar ya que requiere campos condicionales, filas dinámicas de equipo, carga de archivos a carpetas específicas y guardado de borrador.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Paso</th><th>Título</th><th>Datos → Hoja</th><th>Campos clave</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1</strong></td><td>Información básica</td><td>Envíos</td><td>Título, tipo estudio, fase, multicéntrico, resumen, justificación, objetivos</td></tr>
+            <tr><td><strong>2</strong></td><td>Equipo de investigación</td><td>EquipoInvestigacion</td><td>Filas dinámicas: nombre, rol, institución, email, matrícula, GCP</td></tr>
+            <tr><td><strong>3</strong></td><td>Diseño del estudio</td><td>Envíos</td><td>Diseño, cegamiento, población, edad, muestra, criterios, intervenciones, endpoints</td></tr>
+            <tr><td><strong>4</strong></td><td>Aspectos administrativos</td><td>Envíos + Costos</td><td>Patrocinador, financiamiento, seguro, conflictos de interés, presupuesto</td></tr>
+            <tr><td><strong>5</strong></td><td>Bibliografía y registros</td><td>Envíos + EnsayoClinicoRegistro</td><td>Referencias, registros en ClinicalTrials.gov, RENIS, etc.</td></tr>
+            <tr><td><strong>6</strong></td><td>Documentos adjuntos</td><td>Archivos (Drive)</td><td>Upload por tipo de documento, validación de formatos permitidos</td></tr>
+            <tr><td><strong>7</strong></td><td>Declaración y envío</td><td>Envíos (trigger B→EN)</td><td>Helsinki, veracidad, consentimiento datos, firma digital, checklist</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Form B: Evaluación ética (Google Form estándar)</h3>
+      <p>Formulario pre-llenado con <code>protocolo_id</code> y <code>revisor_id</code>. Los 7 criterios éticos de las pautas CIOMS, con escala de evaluación + comentarios para cada uno, más recomendación general y clasificación de riesgo.</p>
+
+      <h3>Form C: Reporte de monitoreo post-aprobación (Google Form)</h3>
+      <p>Código del protocolo, tipo de reporte (informe anual, enmienda, evento adverso grave, etc.), descripción, fecha del evento, archivos adjuntos.</p>
+
+      <h3>Form D: Registro de nuevo investigador (Google Form)</h3>
+      <p>Formulario simple para solicitar acceso como investigador al sistema.</p>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- APPS SCRIPT -->
+    <!-- ============================================ -->
+    <section id="apps-script">
+      <h2>Arquitectura Apps Script</h2>
+
+      <figure>
+        <svg viewBox="0 0 780 400" role="img" aria-label="Arquitectura del sistema: la Web App se comunica con módulos de servicio que acceden a Sheets vía SheetDAO, Drive vía DriveManager, y envían emails vía NotificacionService. El StateManager orquesta las transiciones y el AuditTrail registra todo.">
+          <!-- Background groups -->
+          <!-- Web App layer -->
+          <rect x="20" y="20" width="740" height="60" rx="6" fill="var(--bg-accent)" stroke="var(--accent)" stroke-width="1" opacity="0.5"/>
+          <text x="40" y="45" font-family="var(--font-display)" font-size="9" font-weight="600" fill="var(--accent)" text-transform="uppercase" letter-spacing="0.05em">CAPA DE PRESENTACIÓN</text>
+          <text x="40" y="62" font-family="var(--font-body)" font-size="10" fill="var(--fg-secondary)">Apps Script Web App (HTML Service) — doGet() / doPost()</text>
+          <rect x="400" y="30" width="90" height="22" rx="3" fill="var(--accent)" opacity="0.15" stroke="var(--accent)" stroke-width="0.5"/>
+          <text x="445" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--accent)">Code.gs</text>
+          <rect x="500" y="30" width="90" height="22" rx="3" fill="var(--accent)" opacity="0.15" stroke="var(--accent)" stroke-width="0.5"/>
+          <text x="545" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--accent)">Auth.gs</text>
+          <rect x="600" y="30" width="140" height="22" rx="3" fill="var(--accent)" opacity="0.15" stroke="var(--accent)" stroke-width="0.5"/>
+          <text x="670" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--accent)">html/ templates</text>
+
+          <!-- Service layer -->
+          <rect x="20" y="100" width="740" height="120" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1"/>
+          <text x="40" y="122" font-family="var(--font-display)" font-size="9" font-weight="600" fill="var(--fg-muted)" text-transform="uppercase" letter-spacing="0.05em">CAPA DE SERVICIOS</text>
+
+          <!-- Service boxes -->
+          <rect x="40" y="135" width="120" height="34" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="100" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">ProtocoloService</text>
+
+          <rect x="170" y="135" width="100" height="34" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="220" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">EnvioService</text>
+
+          <rect x="280" y="135" width="110" height="34" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="335" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">RevisionService</text>
+
+          <rect x="400" y="135" width="110" height="34" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="455" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">ReunionService</text>
+
+          <rect x="520" y="135" width="110" height="34" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="575" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">DecisionService</text>
+
+          <rect x="640" y="135" width="110" height="34" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="695" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">MonitoreoService</text>
+
+          <!-- Orchestration row -->
+          <rect x="40" y="180" width="150" height="28" rx="4" fill="var(--accent)" opacity="0.12" stroke="var(--accent)" stroke-width="1"/>
+          <text x="115" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--accent)">StateManager.gs</text>
+
+          <rect x="200" y="180" width="170" height="28" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="285" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">NotificacionService.gs</text>
+
+          <rect x="380" y="180" width="130" height="28" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="445" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">PDFGenerator.gs</text>
+
+          <rect x="520" y="180" width="120" height="28" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="580" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">DriveManager.gs</text>
+
+          <rect x="650" y="180" width="100" height="28" rx="4" fill="var(--bg-code)" stroke="var(--border-light)" stroke-width="1"/>
+          <text x="700" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--fg)">AuditTrail.gs</text>
+
+          <!-- Data layer -->
+          <rect x="20" y="240" width="740" height="50" rx="6" fill="var(--bg-nav)" stroke="var(--border)" stroke-width="1"/>
+          <text x="40" y="262" font-family="var(--font-display)" font-size="9" font-weight="600" fill="var(--fg-muted)" text-transform="uppercase" letter-spacing="0.05em">CAPA DE ACCESO A DATOS</text>
+          <rect x="300" y="250" width="200" height="28" rx="4" fill="var(--bg-code)" stroke="var(--border)" stroke-width="1"/>
+          <text x="400" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--fg)">SheetDAO.gs</text>
+          <text x="400" y="280" text-anchor="middle" font-family="var(--font-body)" font-size="7" fill="var(--fg-muted)">LockService + CacheService + Sheets API</text>
+
+          <!-- Storage layer -->
+          <rect x="40" y="310" width="145" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1"/>
+          <text x="112" y="332" text-anchor="middle" font-family="var(--font-display)" font-size="10" font-weight="600" fill="var(--fg)">Google Sheets</text>
+          <text x="112" y="348" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">5 spreadsheets</text>
+
+          <rect x="210" y="310" width="145" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1"/>
+          <text x="282" y="332" text-anchor="middle" font-family="var(--font-display)" font-size="10" font-weight="600" fill="var(--fg)">Google Drive</text>
+          <text x="282" y="348" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Archivos y carpetas</text>
+
+          <rect x="380" y="310" width="145" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1"/>
+          <text x="452" y="332" text-anchor="middle" font-family="var(--font-display)" font-size="10" font-weight="600" fill="var(--fg)">Google Docs</text>
+          <text x="452" y="348" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Plantillas PDF</text>
+
+          <rect x="550" y="310" width="145" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1"/>
+          <text x="622" y="332" text-anchor="middle" font-family="var(--font-display)" font-size="10" font-weight="600" fill="var(--fg)">Gmail</text>
+          <text x="622" y="348" text-anchor="middle" font-family="var(--font-body)" font-size="8" fill="var(--fg-muted)">Notificaciones</text>
+
+          <!-- Arrows -->
+          <line x1="400" y1="80" x2="400" y2="98" stroke="currentColor" stroke-width="1" marker-end="url(#ah)"/>
+          <line x1="400" y1="220" x2="400" y2="238" stroke="currentColor" stroke-width="1" marker-end="url(#ah)"/>
+          <line x1="112" y1="290" x2="112" y2="308" stroke="currentColor" stroke-width="1" marker-end="url(#ah)"/>
+          <line x1="282" y1="290" x2="282" y2="308" stroke="currentColor" stroke-width="1" marker-end="url(#ah)"/>
+          <line x1="452" y1="290" x2="452" y2="308" stroke="currentColor" stroke-width="1" marker-end="url(#ah)"/>
+          <line x1="622" y1="290" x2="622" y2="308" stroke="currentColor" stroke-width="1" marker-end="url(#ah)"/>
+        </svg>
+        <figcaption>Arquitectura del sistema Apps Script — la Web App delega a módulos de servicio que acceden a Sheets, Drive y Gmail a través de capas especializadas</figcaption>
+      </figure>
+
+      <h3>Triggers automáticos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Trigger</th><th>Tipo</th><th>Frecuencia</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td><code>verificarVencimientos</code></td><td>Time-driven</td><td>Diario 8:00</td><td>Chequea aprobaciones por vencer (30, 15, 7 días)</td></tr>
+            <tr><td><code>verificarPlazosRevision</code></td><td>Time-driven</td><td>Diario 9:00</td><td>Chequea revisiones vencidas, envía recordatorio</td></tr>
+            <tr><td><code>verificarPlazosObservaciones</code></td><td>Time-driven</td><td>Diario 9:00</td><td>Chequea plazos de respuesta a observaciones</td></tr>
+            <tr><td><code>verificarInformesAnuales</code></td><td>Time-driven</td><td>Semanal (lunes)</td><td>Detecta protocolos que necesitan informe anual</td></tr>
+            <tr><td><code>onFormSubmitRevision</code></td><td>Form submit</td><td>On submit</td><td>Procesa formulario de evaluación ética</td></tr>
+            <tr><td><code>onFormSubmitMonitoreo</code></td><td>Form submit</td><td>On submit</td><td>Procesa formulario de monitoreo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- DASHBOARDS -->
+    <!-- ============================================ -->
+    <section id="dashboards">
+      <h2>Dashboards por rol</h2>
+
+      <div class="card">
+        <h4>Investigador</h4>
+        <ul>
+          <li>Resumen con cards por estado de sus protocolos</li>
+          <li>Lista "Mis Protocolos" filtrable (código, título, estado, versión, fecha)</li>
+          <li>Botón "Nuevo Protocolo" → abre wizard paso 1</li>
+          <li>Alertas: protocolos devueltos, observaciones pendientes con plazo, informes anuales, vencimientos</li>
+          <li>Acciones: crear, continuar borrador, reenviar, enviar monitoreo, ver historial</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>Secretario/a</h4>
+        <ul>
+          <li>KPIs: enviados pendientes, en evaluación, en revisión, programados</li>
+          <li>Bandeja de entrada: protocolos en estado EN (nuevos envíos)</li>
+          <li>Protocolos en revisión con estado de cada revisor</li>
+          <li>Próxima reunión: fecha, protocolos agendados, quórum</li>
+          <li>Acciones: revisar, devolver, aceptar, clasificar revisión, asignar revisores, programar reunión, registrar decisiones, generar resoluciones</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>Revisor (Miembro del Comité)</h4>
+        <ul>
+          <li>Revisiones asignadas pendientes con semáforo de plazo</li>
+          <li>Revisiones completadas recientes</li>
+          <li>Acciones: aceptar/rechazar asignación, declarar conflicto de interés, ver protocolo completo, completar evaluación ética</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>Presidente del Comité</h4>
+        <ul>
+          <li>Vista pipeline tipo Kanban de todos los protocolos por estado</li>
+          <li>Protocolos pendientes de decisión final</li>
+          <li>Estadísticas: protocolos/mes, tiempos promedio, tasa de aprobación</li>
+          <li>Acciones: todo lo del secretario + firmar resoluciones + reportes avanzados</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>Administrador</h4>
+        <ul>
+          <li>Estadísticas del sistema</li>
+          <li>CRUD de usuarios y roles</li>
+          <li>Configuración del sistema</li>
+          <li>Logs de auditoría completos</li>
+          <li>Gestión de tablas de referencia</li>
+          <li>Exportación de datos</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SEGURIDAD -->
+    <!-- ============================================ -->
+    <section id="seguridad">
+      <h2>Modelo de seguridad</h2>
+
+      <h3>Autenticación</h3>
+      <p>SSO vía cuenta Google. <code>Session.getActiveUser().getEmail()</code> identifica al usuario. Lookup de rol desde la hoja <code>Usuarios</code>. Emails no registrados reciben pantalla de "acceso denegado".</p>
+
+      <h3>Autorización</h3>
+      <p>Cada función del servidor valida permisos antes de ejecutar. El flujo es:</p>
+      <ol>
+        <li>Obtener email del usuario activo</li>
+        <li>Buscar usuario en la tabla y verificar que esté activo</li>
+        <li>Consultar permisos del rol en <code>RolesPermisos</code></li>
+        <li>Si no tiene el permiso requerido → error</li>
+      </ol>
+
+      <h3>Aislamiento de datos</h3>
+      <ul>
+        <li><strong>Investigadores</strong> solo ven sus propios protocolos</li>
+        <li><strong>Revisores</strong> solo ven protocolos asignados</li>
+        <li><strong>Secretaría y Presidente</strong> ven todos</li>
+        <li><strong>Admin</strong> acceso completo</li>
+      </ul>
+
+      <h3>Permisos Google Drive</h3>
+      <ul>
+        <li>Carpetas de protocolo: compartidas con IP (viewer/editor según estado)</li>
+        <li>Carpetas de revisión: restringidas a revisores + secretaría</li>
+        <li>Carpetas de reunión: compartidas con todo el comité</li>
+        <li>Carpetas de sistema: solo admin</li>
+      </ul>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FASES DE IMPLEMENTACIÓN -->
+    <!-- ============================================ -->
+    <section id="fases">
+      <h2>Plan de implementación</h2>
+      <p>6 fases, estimación total: 11–15 semanas.</p>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-marker"><span class="timeline-num">1</span></div>
+          <div class="timeline-content">
+            <p class="timeline-title">Fundación</p>
+            <p class="timeline-meta">2–3 semanas</p>
+            <p class="timeline-desc">Crear los 5 spreadsheets con headers y datos de referencia. Configurar jerarquía Drive. Implementar Config.gs, Utils.gs, SheetDAO.gs, Auth.gs. Construir shell de navegación y dashboard de investigador (solo lectura).</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-marker"><span class="timeline-num">2</span></div>
+          <div class="timeline-content">
+            <p class="timeline-title">Wizard de envío</p>
+            <p class="timeline-meta">2–3 semanas</p>
+            <p class="timeline-desc">Construir formularios HTML de 7 pasos. Implementar guardado de borrador y funcionalidad de cada paso. EquipoService.gs, ArchivoService.gs, DriveManager.gs. Transición de estado B → EN.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-marker"><span class="timeline-num">3</span></div>
+          <div class="timeline-content">
+            <p class="timeline-title">Flujo de secretaría</p>
+            <p class="timeline-meta">2 semanas</p>
+            <p class="timeline-desc">Dashboard de secretaría y bandeja de entrada. Flujo de tamizaje (aceptar/devolver). Transiciones EN → DV, EN → EI, EI → RC. Asignación de revisores. NotificacionService.gs.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-marker"><span class="timeline-num">4</span></div>
+          <div class="timeline-content">
+            <p class="timeline-title">Revisión y decisión</p>
+            <p class="timeline-meta">2 semanas</p>
+            <p class="timeline-desc">Google Form de evaluación ética. RevisionService.gs. Dashboard de revisor. ReunionService.gs y gestión de reuniones. DecisionService.gs. PDFGenerator.gs para resoluciones.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-marker"><span class="timeline-num">5</span></div>
+          <div class="timeline-content">
+            <p class="timeline-title">Post-aprobación y pulido</p>
+            <p class="timeline-meta">2 semanas</p>
+            <p class="timeline-desc">MonitoreoService.gs. Formulario de monitoreo. Triggers automáticos (recordatorios, plazos, vencimientos). Dashboard de admin y configuración. Reportes y estadísticas. AuditTrail.gs.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-marker"><span class="timeline-num">6</span></div>
+          <div class="timeline-content">
+            <p class="timeline-title">Testing y despliegue</p>
+            <p class="timeline-meta">1–2 semanas</p>
+            <p class="timeline-desc">Testing end-to-end con protocolos de prueba. UAT con miembros del comité. Migración de datos existentes. Documentación de usuario. Deploy de web app. Capacitación.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- LIMITACIONES -->
+    <!-- ============================================ -->
+    <section id="limitaciones">
+      <h2>Limitaciones y mitigaciones</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Limitación</th><th>Impacto</th><th>Mitigación</th></tr></thead>
+          <tbody>
+            <tr><td>Sheets: máx 10M celdas por spreadsheet</td><td>Límite de crecimiento a 2–3 años</td><td>Archivar datos anualmente; usar 5 spreadsheets separados</td></tr>
+            <tr><td>Apps Script: 6 min de ejecución máxima</td><td>Operaciones largas pueden fallar</td><td>Dividir en operaciones menores; procesamiento batch</td></tr>
+            <tr><td>Apps Script: 90 min/día de triggers</td><td>Capacidad de automatización limitada</td><td>Optimizar triggers; combinar verificaciones</td></tr>
+            <tr><td>Email: 100/día (free) o 1500/día (Workspace)</td><td>Límite de notificaciones</td><td>Usar Workspace; agrupar emails; priorizar críticos</td></tr>
+            <tr><td>Sin colaboración real-time en la web app</td><td>Conflictos al editar simultáneamente</td><td>LockService; mensajes "protocolo bloqueado por X"</td></tr>
+            <tr><td>Google Forms: lógica condicional limitada</td><td>No alcanza para wizard complejo</td><td>Apps Script Web App para el wizard de 7 pasos</td></tr>
+            <tr><td>Sin firma digital nativa</td><td>Requisitos legales de firma</td><td>Verificación basada en hash; integrar servicio externo si necesario</td></tr>
+            <tr><td>Sheet como "base de datos" sin integridad referencial</td><td>Riesgo de inconsistencia</td><td>Enforcar FKs en código Apps Script; nunca editar sheets directamente</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const toggle = document.getElementById('navToggle');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('navOverlay');
+  const scrollBtn = document.getElementById('scrollTop');
+
+  toggle.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('open');
+  });
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+  });
+
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('open');
+    });
+  });
+
+  window.addEventListener('scroll', () => {
+    scrollBtn.style.display = window.scrollY > 600 ? 'flex' : 'none';
+  });
+  scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sections = document.querySelectorAll('section[id]');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
